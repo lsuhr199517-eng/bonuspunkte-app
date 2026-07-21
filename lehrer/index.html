@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bonuspunkte App – Lehrer-Dashboard</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #f5f4fb; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; color: #2a2a2a; padding: 32px; min-height: 100vh; }
+  .db { max-width: 860px; margin: 0 auto; }
+  .db-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+  .db-title { font-size: 22px; font-weight: 600; color: #2a2a2a; margin-bottom: 3px; }
+  .db-sub { font-size: 13px; color: #999; }
+  .btn-p { background: #7F77DD; color: #fff; border: none; border-radius: 8px; padding: 9px 16px; font-size: 13px; cursor: pointer; display: flex; align-items: center; gap: 6px; }
+  .btn-p:hover { background: #534AB7; }
+  .metric-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 12px; margin-bottom: 20px; }
+  .mc { background: #fff; border-radius: 12px; padding: 14px 16px; border: 0.5px solid #e8e6f5; }
+  .mc-label { font-size: 12px; color: #999; margin-bottom: 5px; }
+  .mc-val { font-size: 24px; font-weight: 600; color: #2a2a2a; margin-bottom: 3px; }
+  .mc-delta { font-size: 11px; }
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
+  .card { background: #fff; border: 0.5px solid #e8e6f5; border-radius: 14px; padding: 16px; }
+  .sec-title { font-size: 11px; font-weight: 600; color: #999; text-transform: uppercase; letter-spacing: .06em; margin-bottom: 12px; }
+  .pupil-row { display: flex; align-items: center; gap: 10px; padding: 7px 0; border-bottom: 0.5px solid #f0eef8; }
+  .pupil-row:last-child { border-bottom: none; }
+  .pava { width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 600; flex-shrink: 0; }
+  .pname { flex: 1; font-size: 13px; }
+  .ppts { font-size: 12px; font-weight: 600; color: #534AB7; }
+  .bar-wrap { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+  .bar-label { font-size: 12px; color: #999; width: 110px; flex-shrink: 0; }
+  .bar-bg { flex: 1; height: 8px; border-radius: 4px; background: #f0eef8; overflow: hidden; }
+  .bar-f { height: 100%; border-radius: 4px; }
+  .bar-val { font-size: 12px; color: #999; width: 32px; text-align: right; flex-shrink: 0; }
+  .alert-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 8px; }
+  .alert-row { display: flex; align-items: flex-start; gap: 9px; padding: 10px; background: #f8f7fc; border-radius: 9px; }
+  .alert-dot { width: 9px; height: 9px; border-radius: 50%; margin-top: 3px; flex-shrink: 0; }
+  .alert-text { font-size: 12px; color: #2a2a2a; line-height: 1.4; }
+  .alert-time { font-size: 10px; color: #bbb; margin-top: 3px; }
+
+  #splash { position:fixed; inset:0; background:#fff; z-index:999; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:16px; transition:opacity .45s ease; }
+  #splash.hide { opacity:0; pointer-events:none; }
+  #splash .lg { animation: sp-pop .6s cubic-bezier(.2,.8,.3,1.2); }
+  @keyframes sp-pop { 0%{transform:scale(.7);opacity:0} 100%{transform:scale(1);opacity:1} }
+  #splash .nm { font-size:34px; font-weight:700; color:#1a1a2e; animation: sp-fade .8s ease .15s backwards; }
+  #splash .nm span { color:#7F77DD; }
+  #splash .tg { font-size:14px; color:#999; font-style:italic; animation: sp-fade .8s ease .35s backwards; }
+  @keyframes sp-fade { from{opacity:0;transform:translateY(6px)} to{opacity:1;transform:translateY(0)} }
+</style>
+</head>
+<body>
+<div id="splash">
+  <svg class="lg" width="104" height="104" viewBox="0 0 100 100" fill="none">
+    <path d="M32 24 A 36 36 0 1 0 68 24" stroke="#1a1a2e" stroke-width="11" stroke-linecap="round" fill="none"/>
+    <line x1="50" y1="8" x2="50" y2="46" stroke="#1a1a2e" stroke-width="11" stroke-linecap="round"/>
+    <path d="M78 10 v20 M68 20 h20" stroke="#AFA9EC" stroke-width="8" stroke-linecap="round"/>
+  </svg>
+  <div class="nm">Offline<span>+</span></div>
+  <div class="tg">Weniger Bildschirm. Mehr Leben.</div>
+</div>
+
+<div class="db">
+  <div class="db-top">
+    <div>
+      <div class="db-title">Lehrer-Dashboard</div>
+      <div class="db-sub">Klasse 8b · 24 Schüler · Donnerstag, 1. Juni 2026</div>
+    </div>
+    <button class="btn-p"><i class="ti ti-plus"></i> Punkte vergeben</button>
+  </div>
+
+  <div class="metric-grid">
+    <div class="mc">
+      <div class="mc-label">Ø Punkte / Schüler</div>
+      <div class="mc-val">1.412</div>
+      <div class="mc-delta" style="color:#27500A;">↑ +120 diese Woche</div>
+    </div>
+    <div class="mc">
+      <div class="mc-label">Aufgaben erledigt</div>
+      <div class="mc-val">68%</div>
+      <div class="mc-delta" style="color:#27500A;">↑ +8% diese Woche</div>
+    </div>
+    <div class="mc">
+      <div class="mc-label">Aktive Streaks</div>
+      <div class="mc-val">17 / 24</div>
+      <div class="mc-delta" style="color:#999;">Schüler am Stück aktiv</div>
+    </div>
+    <div class="mc">
+      <div class="mc-label">Eingelöste Prämien</div>
+      <div class="mc-val">9</div>
+      <div class="mc-delta" style="color:#999;">diese Woche</div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom:14px;background:#EAF3DE;border-color:#c8e8b0;">
+    <div style="display:flex;align-items:flex-start;gap:10px;">
+      <i class="ti ti-shield-lock" style="color:#27500A;font-size:20px;flex-shrink:0;margin-top:1px;"></i>
+      <div style="font-size:12.5px;color:#27500A;line-height:1.5;">
+        <b>Datenschutz-Hinweis:</b> Sie sehen ausschließlich die Klassen-Statistik (Punkte, Aufgaben, Streaks). Die private Bildschirmzeit der Schüler außerhalb der Schule ist für Lehrkräfte nicht einsehbar — diese wird allein von den Eltern verwaltet.
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom:14px;">
+    <div class="sec-title">Unterrichtszeiten eintragen</div>
+    <p style="font-size:12px;color:#999;margin-bottom:14px;line-height:1.5;">Damit Schul- und Freizeit-Bildschirmnutzung getrennt werden können, tragen Sie hier die Unterrichtszeiten ein. In diesen Zeitfenstern zählt Gerätenutzung nicht zur privaten Bildschirmzeit.</p>
+    <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:8px;">
+      <div style="text-align:center;">
+        <div style="font-size:11px;font-weight:600;color:#534AB7;margin-bottom:5px;">Mo</div>
+        <div style="background:#f8f7fc;border:0.5px solid #e8e6f5;border-radius:8px;padding:7px 4px;font-size:11px;color:#2a2a2a;">07:55<br>–<br>13:10</div>
+      </div>
+      <div style="text-align:center;">
+        <div style="font-size:11px;font-weight:600;color:#534AB7;margin-bottom:5px;">Di</div>
+        <div style="background:#f8f7fc;border:0.5px solid #e8e6f5;border-radius:8px;padding:7px 4px;font-size:11px;color:#2a2a2a;">07:55<br>–<br>15:00</div>
+      </div>
+      <div style="text-align:center;">
+        <div style="font-size:11px;font-weight:600;color:#534AB7;margin-bottom:5px;">Mi</div>
+        <div style="background:#f8f7fc;border:0.5px solid #e8e6f5;border-radius:8px;padding:7px 4px;font-size:11px;color:#2a2a2a;">07:55<br>–<br>13:10</div>
+      </div>
+      <div style="text-align:center;">
+        <div style="font-size:11px;font-weight:600;color:#534AB7;margin-bottom:5px;">Do</div>
+        <div style="background:#f8f7fc;border:0.5px solid #e8e6f5;border-radius:8px;padding:7px 4px;font-size:11px;color:#2a2a2a;">07:55<br>–<br>15:00</div>
+      </div>
+      <div style="text-align:center;">
+        <div style="font-size:11px;font-weight:600;color:#534AB7;margin-bottom:5px;">Fr</div>
+        <div style="background:#f8f7fc;border:0.5px solid #e8e6f5;border-radius:8px;padding:7px 4px;font-size:11px;color:#2a2a2a;">07:55<br>–<br>12:20</div>
+      </div>
+    </div>
+    <button class="btn-p" style="margin-top:14px;"><i class="ti ti-edit"></i> Unterrichtszeiten bearbeiten</button>
+  </div>
+
+  <div class="two-col">
+    <div class="card">
+      <div class="sec-title">Top-Schüler diese Woche</div>
+      <div class="pupil-row">
+        <div class="pava" style="background:#EEEDFE;color:#3C3489;">LM</div>
+        <span class="pname">Lena M.</span>
+        <span class="ppts">2.140</span>
+        <i class="ti ti-trending-up" style="color:#27500A;font-size:16px;"></i>
+      </div>
+      <div class="pupil-row">
+        <div class="pava" style="background:#EAF3DE;color:#27500A;">FK</div>
+        <span class="pname">Felix K.</span>
+        <span class="ppts">1.980</span>
+        <i class="ti ti-trending-up" style="color:#27500A;font-size:16px;"></i>
+      </div>
+      <div class="pupil-row">
+        <div class="pava" style="background:#FAEEDA;color:#633806;">MM</div>
+        <span class="pname">Max M.</span>
+        <span class="ppts">1.340</span>
+        <i class="ti ti-minus" style="color:#bbb;font-size:16px;"></i>
+      </div>
+      <div class="pupil-row">
+        <div class="pava" style="background:#FCEBEB;color:#791F1F;">AS</div>
+        <span class="pname">Anna S.</span>
+        <span class="ppts">1.210</span>
+        <i class="ti ti-trending-down" style="color:#993C1D;font-size:16px;"></i>
+      </div>
+      <div class="pupil-row">
+        <div class="pava" style="background:#E6F1FB;color:#0C447C;">TW</div>
+        <span class="pname">Tom W.</span>
+        <span class="ppts">980</span>
+        <i class="ti ti-trending-down" style="color:#993C1D;font-size:16px;"></i>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="sec-title">Aufgaben-Abschlussrate</div>
+      <div class="bar-wrap">
+        <span class="bar-label">Pausenzeit o. Handy</span>
+        <div class="bar-bg"><div class="bar-f" style="width:79%;background:#7F77DD;"></div></div>
+        <span class="bar-val">79%</span>
+      </div>
+      <div class="bar-wrap">
+        <span class="bar-label">Lesen</span>
+        <div class="bar-bg"><div class="bar-f" style="width:65%;background:#1D9E75;"></div></div>
+        <span class="bar-val">65%</span>
+      </div>
+      <div class="bar-wrap">
+        <span class="bar-label">Bewegung</span>
+        <div class="bar-bg"><div class="bar-f" style="width:54%;background:#EF9F27;"></div></div>
+        <span class="bar-val">54%</span>
+      </div>
+      <div class="bar-wrap">
+        <span class="bar-label">Hausaufgaben</span>
+        <div class="bar-bg"><div class="bar-f" style="width:88%;background:#378ADD;"></div></div>
+        <span class="bar-val">88%</span>
+      </div>
+      <div class="bar-wrap">
+        <span class="bar-label">Pomodoro-Lernen</span>
+        <div class="bar-bg"><div class="bar-f" style="width:41%;background:#D4537E;"></div></div>
+        <span class="bar-val">41%</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="sec-title">Warnungen &amp; Hinweise</div>
+    <div class="alert-grid">
+      <div class="alert-row">
+        <div class="alert-dot" style="background:#BA7517;"></div>
+        <div>
+          <div class="alert-text">Sara L. — 3 Tage keine Aufgabe</div>
+          <div class="alert-time">Streak unterbrochen · heute</div>
+        </div>
+      </div>
+      <div class="alert-row">
+        <div class="alert-dot" style="background:#1D9E75;"></div>
+        <div>
+          <div class="alert-text">Lena M. — neues Abzeichen freigeschaltet</div>
+          <div class="alert-time">Gold-Stufe erreicht · vor 1h</div>
+        </div>
+      </div>
+      <div class="alert-row">
+        <div class="alert-dot" style="background:#7F77DD;"></div>
+        <div>
+          <div class="alert-text">Felix K. — Prämie eingelöst</div>
+          <div class="alert-time">Büchergutschein · vor 2h</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+  setTimeout(() => {
+    const s = document.getElementById('splash');
+    if (s) { s.classList.add('hide'); setTimeout(() => s.style.display='none', 500); }
+  }, 2000);
+</script>
+</body>
+</html>
